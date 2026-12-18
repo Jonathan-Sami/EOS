@@ -121,8 +121,10 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD ["python", "-m", "akkudoktoreos.server.containerhealthcheck"]
 
 # Ensure EOS and EOSdash bind to 0.0.0.0
-# EOS is started with root privileges. EOS will drop root privileges and switch to user eos.
-CMD ["python", "-m", "akkudoktoreos.server.eos", "--host", "0.0.0.0", "--run_as_user", "eos"]
+# Ensure the Supervisor socket stays readable after EOS drops root privileges,
+# so the MQTT adapter can read broker credentials from it (fork change).
+RUN printf '#!/bin/sh\n[ -S /run/supervisor/api/supervisor.sock ] && chmod 666 /run/supervisor/api/supervisor.sock 2>/dev/null\nexec python -m akkudoktoreos.server.eos --host 0.0.0.0 --run_as_user eos\n' > /opt/eos/eos-entry.sh && chmod +x /opt/eos/eos-entry.sh
+CMD ["/opt/eos/eos-entry.sh"]
 
 # Persistent data
 # (Not recognized by home assistant add-on management, but there we have /data anyway)
