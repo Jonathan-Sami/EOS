@@ -121,9 +121,10 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD ["python", "-m", "akkudoktoreos.server.containerhealthcheck"]
 
 # Ensure EOS and EOSdash bind to 0.0.0.0
-# Ensure the Supervisor socket stays readable after EOS drops root privileges,
-# so the MQTT adapter can read broker credentials from it (fork change).
-RUN printf '#!/bin/sh\n[ -S /run/supervisor/api/supervisor.sock ] && chmod 666 /run/supervisor/api/supervisor.sock 2>/dev/null\nexec python -m akkudoktoreos.server.eos --host 0.0.0.0 --run_as_user eos\n' > /opt/eos/eos-entry.sh && chmod +x /opt/eos/eos-entry.sh
+# Fork change: eos-entry.sh reads MQTT broker credentials from the Supervisor
+# socket as root before EOS drops privileges, then starts EOS.
+COPY eos-entry.sh /opt/eos/eos-entry.sh
+RUN chmod +x /opt/eos/eos-entry.sh
 CMD ["/opt/eos/eos-entry.sh"]
 
 # Persistent data
