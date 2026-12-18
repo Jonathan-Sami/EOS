@@ -60,7 +60,7 @@ All sensors are retained and share the availability topic `eos/availability`
 | Status | `status`, `solution_generated_at`, `solution_valid_from`, `solution_valid_until`, `solution_id`, `solution_total_costs_amt`, `solution_total_revenues_amt`, `solution_total_losses_energy_wh`, `solution_fitness_score` | EMS stage and totals of the latest optimization |
 | Solution | `sol_<column>` for every solution column | Value of the current slot: `sol_load_energy_wh`, `sol_grid_consumption_energy_wh`, `sol_grid_feedin_energy_wh`, `sol_costs_amt`, `sol_revenue_amt`, `sol_losses_energy_wh`, per device `sol_<device>_soc_factor` (as %), `sol_<device>_energy_wh`, operation-mode columns |
 | Instructions | `instruction_<resource_id>` | Active FRBC/DDBC instruction per device (state = operation mode, factor as attribute) |
-| Plan series | `soc_plan`, `grid_plan`, `load_plan`, `pv_plan`, `price_plan`, `cost_plan` | The whole plan of the next slots as JSON (`"MM-DD HH:MM": value`); grid in W (import +, feed-in −) |
+| Plan series | `soc_plan`, `grid_plan`, `load_plan`, `pv_plan`, `price_plan`, `cost_plan` | State = current slot value (grid in W, import +, feed-in −); the full plan (`"MM-DD HH:MM": value`) is in the `plan` attribute |
 | Predictions | `pv_forecast_today_energy_wh`, `pv_forecast_tomorrow_energy_wh`, `load_forecast_today_energy_wh`, `price_next_amt_kwh`, `price_min_amt_kwh`, `price_max_amt_kwh` | Day sums and price extremes of the current forecasts |
 | Measurements | `meas_<key>` | Latest value per EOS measurement key (device SoC as %, meter readings as reported), with `measured_at` attribute |
 

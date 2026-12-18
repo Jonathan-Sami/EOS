@@ -197,13 +197,16 @@ class TestControlDispatch:
         soc = states["eos/sensor/sol_battery1_soc_factor/state"]
         assert 40.0 <= soc["value"] <= 70.0
 
-        # Grid plan: import positive, feed-in negative, W scale (1h slots -> W == Wh)
-        grid_plan = json.loads(states["eos/sensor/grid_plan/state"]["value"])
+        # Grid plan: state = current slot (import positive), full plan as attribute
+        grid_state = states["eos/sensor/grid_plan/state"]
+        assert grid_state["value"] == 100.0
+        grid_plan = grid_state["plan"]
         assert list(grid_plan.values())[1] == -300.0
 
-        # SOC plan contains both devices
-        soc_plan = json.loads(states["eos/sensor/soc_plan/state"]["value"])
-        assert set(soc_plan) == {"battery1", "ev1"}
+        # SOC plan: state = first device current SOC %, plan holds both devices
+        soc_state = states["eos/sensor/soc_plan/state"]
+        assert soc_state["value"] == 40.0
+        assert set(soc_state["plan"]) == {"battery1", "ev1"}
 
         # Instruction
         instruction = states["eos/sensor/instruction_battery1/state"]

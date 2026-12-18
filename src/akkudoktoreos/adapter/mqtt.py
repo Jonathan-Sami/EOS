@@ -548,20 +548,44 @@ class MQTTAdapter(AdapterProvider):
                 return None
             return {s: round(float(v) * scale, 2) for s, v in zip(slots, df[column].tolist())}
 
+        def publish_plan(
+            key: str,
+            name: str,
+            data: dict[str, Any],
+            device_class: Optional[str] = None,
+            unit: Optional[str] = None,
+            icon: Optional[str] = None,
+        ) -> None:
+            """State shows the current (first) slot value; the full plan goes to an attribute.
+
+            HA truncates states longer than 255 characters, so the plan JSON must
+            not be the state itself.
+            """
+            first_value: Any = next(iter(data.values())) if data else None
+            if isinstance(first_value, dict):
+                # Per-device plans (SOC): use the first device's current value.
+                inner = next(iter(first_value.values()), None)
+                first_value = inner if not isinstance(inner, dict) else None
+            self._publish_sensor(
+                broker,
+                settings,
+                key,
+                name,
+                first_value,
+                {"plan": data},
+                device_class,
+                unit,
+                None,
+                icon,
+            )
+
         soc_plan: dict[str, dict[str, float]] = {}
         for column in df.columns:
             if column.lower().endswith("_soc_factor"):
                 device = column[: -len("_soc_factor")]
                 soc_plan[device] = series(column, 100.0)  # type: ignore[assignment]
         if soc_plan:
-            self._publish_sensor(
-                broker,
-                settings,
-                "soc_plan",
-                "SOC plan",
-                json.dumps(soc_plan, ensure_ascii=False),
-                icon="mdi:battery-charging",
-            )
+            publish_plan("soc_plan", "SOC plan", soc_plan, "battery", "%", "mdi:battery-charging")
         grid = series("grid_consumption_energy_wh", scale_w)
         feedin = series("grid_feedin_energy_wh", scale_w)
         if grid is not None or feedin is not None:
@@ -570,14 +594,13 @@ class MQTTAdapter(AdapterProvider):
                 grid_w[s] = v
             for s, v in (feedin or {}).items():
                 grid_w[s] = round(grid_w.get(s, 0.0) - v, 2)
-            self._publish_sensor(
-                broker,
-                settings,
+            publish_plan(
                 "grid_plan",
                 "Grid plan",
-                json.dumps(grid_w),
-                attributes={"unit": "W", "note": "positive = import, negative = feed-in"},
-                icon="mdi:transmission-tower",
+                grid_w,
+                "power",
+                "W",
+                "mdi:transmission-tower",
             )
         for column, key, name, icon in (
             ("load_energy_wh", "load_plan", "Load plan", "mdi:home-lightning-outline"),
@@ -585,8 +608,9 @@ class MQTTAdapter(AdapterProvider):
         ):
             data = series(column)
             if data is not None:
-                self._publish_sensor(
-                    broker, settings, key, name, json.dumps(data), icon=icon
+                unit = "EUR" if key == "cost_plan" else "Wh"
+                publish_plan(
+                    key, name, data, "energy" if key == "load_plan" else "monetary", unit, icon
                 )
         prediction_df = solution.prediction.to_dataframe()
         if not prediction_df.empty:
@@ -597,9 +621,7 @@ class MQTTAdapter(AdapterProvider):
                     for s, v in zip(slots, prediction_df["pvforecast_ac_energy_wh"].tolist())
                 }
             if pv is not None:
-                self._publish_sensor(
-                    broker, settings, "pv_plan", "PV plan", json.dumps(pv), icon="mdi:solar-power"
-                )
+                publish_plan("pv_plan", "PV plan", pv, "power", "W", "mdi:solar-power")
             price = None
             if "elec_price_amt_kwh" in prediction_df.columns:
                 price = {
@@ -607,13 +629,8 @@ class MQTTAdapter(AdapterProvider):
                     for s, v in zip(slots, prediction_df["elec_price_amt_kwh"].tolist())
                 }
             if price is not None:
-                self._publish_sensor(
-                    broker,
-                    settings,
-                    "price_plan",
-                    "Price plan",
-                    json.dumps(price),
-                    icon="mdi:currency-eur",
+                publish_plan(
+                    "price_plan", "Price plan", price, "monetary", "EUR/kWh", "mdi:currency-eur"
                 )
 
     def _publish_predictions(self, broker: _Broker, settings: MQTTAdapterCommonSettings) -> None:
