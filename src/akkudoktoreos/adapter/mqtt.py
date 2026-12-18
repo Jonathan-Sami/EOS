@@ -81,12 +81,18 @@ class MQTTAdapterCommonSettings(SettingsBaseModel):
 
     broker_username: Optional[str] = Field(
         default=None,
-        json_schema_extra={"description": "MQTT broker username (standalone setups only)."},
+        json_schema_extra={
+            "description": "MQTT broker username (standalone setups only).",
+            "examples": ["mosquitto", "eos-user"],
+        },
     )
 
     broker_password: Optional[str] = Field(
         default=None,
-        json_schema_extra={"description": "MQTT broker password (standalone setups only)."},
+        json_schema_extra={
+            "description": "MQTT broker password (standalone setups only).",
+            "examples": ["secret"],
+        },
     )
 
     discovery_prefix: str = Field(

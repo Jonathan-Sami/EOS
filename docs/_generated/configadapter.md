@@ -8,6 +8,7 @@
 | Name | Environment Variable | Type | Read-Only | Default | Description |
 | ---- | -------------------- | ---- | --------- | ------- | ----------- |
 | homeassistant | `EOS_ADAPTER__HOMEASSISTANT` | `HomeAssistantAdapterCommonSettings` | `rw` | `required` | Home Assistant adapter settings. |
+| mqtt | `EOS_ADAPTER__MQTT` | `MQTTAdapterCommonSettings` | `rw` | `required` | MQTT adapter settings. |
 | nodered | `EOS_ADAPTER__NODERED` | `NodeREDAdapterCommonSettings` | `rw` | `required` | NodeRED adapter settings. |
 | provider | `EOS_ADAPTER__PROVIDER` | `Optional[list[str]]` | `rw` | `None` | List of adapter provider id(s) of provider(s) to be used. |
 | providers | | `list[str]` | `ro` | `N/A` | Available adapter provider ids. |
@@ -38,6 +39,19 @@
            "nodered": {
                "host": "127.0.0.1",
                "port": 1880
+           },
+           "mqtt": {
+               "broker_host": null,
+               "broker_port": 1883,
+               "broker_username": null,
+               "broker_password": null,
+               "discovery_prefix": "homeassistant",
+               "topic_prefix": "eos",
+               "publish_solution": true,
+               "publish_instructions": true,
+               "publish_measurements": true,
+               "publish_predictions": true,
+               "publish_plan_series": true
            }
        }
    }
@@ -72,9 +86,23 @@
                "host": "127.0.0.1",
                "port": 1880
            },
+           "mqtt": {
+               "broker_host": null,
+               "broker_port": 1883,
+               "broker_username": null,
+               "broker_password": null,
+               "discovery_prefix": "homeassistant",
+               "topic_prefix": "eos",
+               "publish_solution": true,
+               "publish_instructions": true,
+               "publish_measurements": true,
+               "publish_predictions": true,
+               "publish_plan_series": true
+           },
            "providers": [
                "HomeAssistant",
-               "NodeRED"
+               "NodeRED",
+               "MQTT"
            ]
        }
    }
@@ -119,6 +147,55 @@ There are two URLs that are used:
            "nodered": {
                "host": "127.0.0.1",
                "port": 1880
+           }
+       }
+   }
+```
+<!-- pyml enable line-length -->
+
+### Common settings for the MQTT adapter
+
+<!-- pyml disable line-length -->
+:::{table} adapter::mqtt
+:widths: 10 10 5 5 30
+:align: left
+
+| Name | Type | Read-Only | Default | Description |
+| ---- | ---- | --------- | ------- | ----------- |
+| broker_host | `Optional[str]` | `rw` | `None` | MQTT broker host. Leave empty inside the Home Assistant add-on to take the broker from the Supervisor (recommended). Set it to run EOS standalone. |
+| broker_password | `Optional[str]` | `rw` | `None` | MQTT broker password (standalone setups only). |
+| broker_port | `Optional[int]` | `rw` | `1883` | MQTT broker port. Defaults to 1883. |
+| broker_username | `Optional[str]` | `rw` | `None` | MQTT broker username (standalone setups only). |
+| discovery_prefix | `str` | `rw` | `homeassistant` | Home Assistant MQTT discovery prefix. Defaults to 'homeassistant'. |
+| publish_instructions | `bool` | `rw` | `True` | Publish the active device instructions. |
+| publish_measurements | `bool` | `rw` | `True` | Publish the latest measurement values. |
+| publish_plan_series | `bool` | `rw` | `True` | Publish the whole plan of the next slots as JSON string sensors (SOC, grid, load, PV, price, cost). |
+| publish_predictions | `bool` | `rw` | `True` | Publish prediction summaries (PV, load, price). |
+| publish_solution | `bool` | `rw` | `True` | Publish the current optimization solution values and totals. |
+| topic_prefix | `str` | `rw` | `eos` | MQTT topic prefix for all EOS topics. |
+:::
+<!-- pyml enable line-length -->
+
+<!-- pyml disable no-emphasis-as-heading -->
+**Example Input/Output**
+<!-- pyml enable no-emphasis-as-heading -->
+
+<!-- pyml disable line-length -->
+```json
+   {
+       "adapter": {
+           "mqtt": {
+               "broker_host": "192.168.1.10",
+               "broker_port": 1883,
+               "broker_username": "mosquitto",
+               "broker_password": "secret",
+               "discovery_prefix": "homeassistant",
+               "topic_prefix": "eos",
+               "publish_solution": true,
+               "publish_instructions": true,
+               "publish_measurements": true,
+               "publish_predictions": true,
+               "publish_plan_series": true
            }
        }
    }

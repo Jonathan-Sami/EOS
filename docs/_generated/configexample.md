@@ -20,6 +20,19 @@
            "nodered": {
                "host": "127.0.0.1",
                "port": 1880
+           },
+           "mqtt": {
+               "broker_host": null,
+               "broker_port": 1883,
+               "broker_username": null,
+               "broker_password": null,
+               "discovery_prefix": "homeassistant",
+               "topic_prefix": "eos",
+               "publish_solution": true,
+               "publish_instructions": true,
+               "publish_measurements": true,
+               "publish_predictions": true,
+               "publish_plan_series": true
            }
        },
        "cache": {

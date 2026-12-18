@@ -8,7 +8,7 @@
       "name": "Apache 2.0",
       "url": "https://www.apache.org/licenses/LICENSE-2.0.html"
     },
-    "version": "v0.4.1.dev2612161731263021"
+    "version": "v0.4.1.dev2612181368387245"
   },
   "paths": {
     "/v1/measurement/battery-capacity/{battery_id}": {
@@ -4006,6 +4006,10 @@
           "nodered": {
             "$ref": "#/components/schemas/NodeREDAdapterCommonSettings",
             "description": "NodeRED adapter settings."
+          },
+          "mqtt": {
+            "$ref": "#/components/schemas/MQTTAdapterCommonSettings",
+            "description": "MQTT adapter settings."
           }
         },
         "type": "object",
@@ -4045,6 +4049,10 @@
           "nodered": {
             "$ref": "#/components/schemas/NodeREDAdapterCommonSettings",
             "description": "NodeRED adapter settings."
+          },
+          "mqtt": {
+            "$ref": "#/components/schemas/MQTTAdapterCommonSettings",
+            "description": "MQTT adapter settings."
           },
           "providers": {
             "items": {
@@ -14348,6 +14356,115 @@
         ],
         "title": "LoggingCommonSettings",
         "description": "Logging Configuration."
+      },
+      "MQTTAdapterCommonSettings": {
+        "properties": {
+          "broker_host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Host",
+            "description": "MQTT broker host. Leave empty inside the Home Assistant add-on to take the broker from the Supervisor (recommended). Set it to run EOS standalone.",
+            "examples": [
+              "192.168.1.10",
+              "core-mosquitto"
+            ]
+          },
+          "broker_port": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Port",
+            "description": "MQTT broker port. Defaults to 1883.",
+            "default": 1883
+          },
+          "broker_username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Username",
+            "description": "MQTT broker username (standalone setups only).",
+            "examples": [
+              "mosquitto",
+              "eos-user"
+            ]
+          },
+          "broker_password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Broker Password",
+            "description": "MQTT broker password (standalone setups only).",
+            "examples": [
+              "secret"
+            ]
+          },
+          "discovery_prefix": {
+            "type": "string",
+            "title": "Discovery Prefix",
+            "description": "Home Assistant MQTT discovery prefix. Defaults to 'homeassistant'.",
+            "default": "homeassistant"
+          },
+          "topic_prefix": {
+            "type": "string",
+            "title": "Topic Prefix",
+            "description": "MQTT topic prefix for all EOS topics.",
+            "default": "eos"
+          },
+          "publish_solution": {
+            "type": "boolean",
+            "title": "Publish Solution",
+            "description": "Publish the current optimization solution values and totals.",
+            "default": true
+          },
+          "publish_instructions": {
+            "type": "boolean",
+            "title": "Publish Instructions",
+            "description": "Publish the active device instructions.",
+            "default": true
+          },
+          "publish_measurements": {
+            "type": "boolean",
+            "title": "Publish Measurements",
+            "description": "Publish the latest measurement values.",
+            "default": true
+          },
+          "publish_predictions": {
+            "type": "boolean",
+            "title": "Publish Predictions",
+            "description": "Publish prediction summaries (PV, load, price).",
+            "default": true
+          },
+          "publish_plan_series": {
+            "type": "boolean",
+            "title": "Publish Plan Series",
+            "description": "Publish the whole plan of the next slots as JSON string sensors (SOC, grid, load, PV, price, cost).",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "MQTTAdapterCommonSettings",
+        "description": "Common settings for the MQTT adapter."
       },
       "MeasurementChannelSettings": {
         "properties": {
